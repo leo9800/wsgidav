@@ -39,9 +39,13 @@ RUN pip wheel \
 
 FROM python:3-alpine
 COPY --from=wrapper-builder /root/suid-wrapper /usr/local/bin/
+COPY pwdgrpd-init.sh /usr/local/bin/pwdgrpd-init
 RUN apk update --no-cache && \
     apk upgrade --no-cache && \
-    apk add --no-cache --no-progress krb5
+    apk add --no-cache --no-progress krb5 curl && \
+    cp -p /etc/passwd /etc/passwd.orig && \
+    cp -p /etc/group /etc/group.orig && \
+    chmod +x /usr/local/bin/pwdgrpd-init
 RUN --mount=type=bind,source=/wheels,target=/wheels,from=app-builder \
     pip install --no-cache --no-index /wheels/*
 CMD ["wsgidav"]
